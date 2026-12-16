@@ -1,6 +1,5 @@
 package ru.amoev.finpulse.rates.cbr;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;

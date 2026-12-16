@@ -1,6 +1,7 @@
 package ru.amoev.finpulse.bot;
 
 import java.io.ByteArrayInputStream;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -81,7 +82,7 @@ public class TelegramGateway implements AlertNotifier {
     }
 
     private static KeyboardRow row(String... labels) {
-        return new KeyboardRow(java.util.Arrays.stream(labels)
+        return new KeyboardRow(Arrays.stream(labels)
                 .map(l -> KeyboardButton.builder().text(l).build())
                 .toList());
     }

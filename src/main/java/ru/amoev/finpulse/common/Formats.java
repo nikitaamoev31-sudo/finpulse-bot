@@ -1,6 +1,7 @@
 package ru.amoev.finpulse.common;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -33,7 +34,7 @@ public final class Formats {
         } else if (abs.signum() == 0) {
             maxScale = 2;
         } else {
-            maxScale = Math.max(2, value.round(new java.math.MathContext(4)).scale());
+            maxScale = Math.max(2, value.round(new MathContext(4)).scale());
         }
         DecimalFormat format = new DecimalFormat("#,##0." + "#".repeat(maxScale), SYMBOLS);
         format.setMinimumFractionDigits(2);

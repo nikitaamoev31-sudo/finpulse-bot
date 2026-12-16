@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.stereotype.Component;
 
 /**
@@ -95,7 +97,7 @@ public class CurrencyCatalog {
         return CRYPTO_NAMES.getOrDefault(code, code);
     }
 
-    public java.util.Set<String> cryptoCodes() {
-        return new java.util.TreeSet<>(CRYPTO_IDS.keySet());
+    public Set<String> cryptoCodes() {
+        return new TreeSet<>(CRYPTO_IDS.keySet());
     }
 }

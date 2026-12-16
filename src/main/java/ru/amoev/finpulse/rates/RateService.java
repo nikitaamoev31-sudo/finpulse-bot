@@ -3,6 +3,7 @@ package ru.amoev.finpulse.rates;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import ru.amoev.finpulse.common.UserInputException;
@@ -30,7 +31,7 @@ public class RateService {
                 "Не знаю валюту «" + token + "». Список валют — /currencies"));
     }
 
-    public java.util.Optional<String> resolveOptional(String token) {
+    public Optional<String> resolveOptional(String token) {
         return catalog.resolve(token);
     }
 

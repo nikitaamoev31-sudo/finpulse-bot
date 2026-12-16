@@ -1,6 +1,7 @@
 package ru.amoev.finpulse.command;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -92,7 +93,7 @@ public class ConvertCommand implements Command {
         String text = "💱 <b>" + Formats.amount(c.amount()) + " " + c.from().code() + " = "
                 + Formats.amount(c.result()) + " " + c.to().code() + "</b>\n\n"
                 + "1 " + c.from().code() + " = " + Formats.number(c.rate()) + " " + c.to().code() + "\n"
-                + "1 " + c.to().code() + " = " + Formats.number(BigDecimal.ONE.divide(c.rate(), java.math.MathContext.DECIMAL64))
+                + "1 " + c.to().code() + " = " + Formats.number(BigDecimal.ONE.divide(c.rate(), MathContext.DECIMAL64))
                 + " " + c.from().code() + "\n\n"
                 + source(c.from(), c.to());
         return BotResponse.text(text);

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -135,12 +136,12 @@ public class CommandRouter {
         return execute(chatId, command.name(), args, () -> command.handle(chatId, args), command.recordsHistory());
     }
 
-    private BotResponse execute(long chatId, String name, String args, java.util.function.Supplier<BotResponse> action) {
+    private BotResponse execute(long chatId, String name, String args, Supplier<BotResponse> action) {
         return execute(chatId, name, args, action, true);
     }
 
     private BotResponse execute(long chatId, String name, String args,
-            java.util.function.Supplier<BotResponse> action, boolean record) {
+            Supplier<BotResponse> action, boolean record) {
         boolean success = false;
         try {
             BotResponse response = action.get();
