@@ -55,6 +55,11 @@ jobs:
         env:
           LIVE_API: 'true'
         run: mvn -B -ntp test -Dtest=LiveApiTest -Dsurefire.failIfNoSpecifiedTests=false
+      - name: Print live replies
+        if: always()
+        run: |
+          cat target/live/replies.txt || true
+          for f in target/live/*.png; do echo "PNG-BEGIN $(basename "$f")"; base64 -w0 "$f"; echo; echo "PNG-END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
