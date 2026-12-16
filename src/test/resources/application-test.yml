@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:finpulse;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  main:
+    banner-mode: off
+
+finpulse:
+  telegram:
+    enabled: false
+    token: ""
+    username: TestBot
+  cbr:
+    base-url: https://cbr.test/scripts
+  coingecko:
+    base-url: https://coingecko.test/api/v3
+    api-key: ""
+  alerts:
+    max-per-user: 3
+    check-interval: PT1H
+  rate-limit:
+    requests-per-minute: 1000

@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: finpulse-bot
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/finpulse;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  cache:
+    type: caffeine
+    cache-names: cbrDaily,cbrDynamic,cryptoQuotes,cryptoHistory
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+
+finpulse:
+  telegram:
+    enabled: ${TELEGRAM_ENABLED:true}
+    token: ${TELEGRAM_BOT_TOKEN:}
+    username: ${TELEGRAM_BOT_USERNAME:FinPulseBot}
+  cbr:
+    base-url: ${CBR_BASE_URL:https://www.cbr.ru/scripts}
+  coingecko:
+    base-url: ${COINGECKO_BASE_URL:https://api.coingecko.com/api/v3}
+    api-key: ${COINGECKO_API_KEY:}
+  http:
+    connect-timeout: 5s
+    read-timeout: 10s
+  rates:
+    default-codes: USD,EUR,CNY,GEL,BTC
+  alerts:
+    max-per-user: 10
+    check-interval: ${ALERT_CHECK_INTERVAL:PT10M}
+  rate-limit:
+    requests-per-minute: 30
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
