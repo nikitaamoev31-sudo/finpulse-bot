@@ -81,7 +81,7 @@ class BotScenarioTest {
     void freeTextConversionWithRussianWords() {
         assertThat(say(ALICE, "100 долларов в лари")).contains("100,00 USD = 271,28 GEL");
         assertThat(say(ALICE, "1 000 ₽")).contains("1 000,00 RUB = 10,81 USD");
-        assertThat(say(ALICE, "/convert 0,5 btc usd")).contains("0,50 BTC = 48 648,04 USD");
+        assertThat(say(ALICE, "/convert 0,5 btc usd")).contains("0,50 BTC = 48 645,97 USD", "1 USD = 0,00001028 BTC");
     }
 
     @Test

@@ -22,18 +22,20 @@ public final class Formats {
 
     private Formats() {}
 
-    /** Число с разумной точностью: крупные — 2 знака, мелкие — до 6 значащих. */
+    /** Курс с разумной точностью: от 1000 — 2 знака, от 1 — до 4, меньше 1 — 4 значащие цифры. */
     public static String number(BigDecimal value) {
         BigDecimal abs = value.abs();
-        int scale;
+        int maxScale;
         if (abs.compareTo(BigDecimal.valueOf(1000)) >= 0) {
-            scale = 2;
+            maxScale = 2;
         } else if (abs.compareTo(BigDecimal.ONE) >= 0) {
-            scale = 4;
+            maxScale = 4;
+        } else if (abs.signum() == 0) {
+            maxScale = 2;
         } else {
-            scale = 6;
+            maxScale = Math.max(2, value.round(new java.math.MathContext(4)).scale());
         }
-        DecimalFormat format = new DecimalFormat("#,##0." + "#".repeat(scale), SYMBOLS);
+        DecimalFormat format = new DecimalFormat("#,##0." + "#".repeat(maxScale), SYMBOLS);
         format.setMinimumFractionDigits(2);
         format.setRoundingMode(RoundingMode.HALF_UP);
         return format.format(value);

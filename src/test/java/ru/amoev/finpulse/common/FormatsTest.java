@@ -12,7 +12,8 @@ class FormatsTest {
     void formatsNumbersInRussianStyle() {
         assertThat(Formats.number(new BigDecimal("92.50513"))).isEqualTo("92,5051");
         assertThat(Formats.number(new BigDecimal("9000000"))).isEqualTo("9 000 000,00");
-        assertThat(Formats.number(new BigDecimal("0.00001234567"))).isEqualTo("0,000012");
+        assertThat(Formats.number(new BigDecimal("0.00001234567"))).isEqualTo("0,00001235");
+        assertThat(Formats.number(new BigDecimal("0.5"))).isEqualTo("0,50");
         assertThat(Formats.amount(new BigDecimal("271.27595"))).isEqualTo("271,28");
         assertThat(Formats.percent(new BigDecimal("0.549"))).isEqualTo("+0,55%");
         assertThat(Formats.percent(new BigDecimal("-1.2"))).isEqualTo("-1,20%");
