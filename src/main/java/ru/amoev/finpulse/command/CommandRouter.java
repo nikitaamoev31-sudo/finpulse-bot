@@ -25,6 +25,7 @@ public class CommandRouter {
     /** Подписи кнопок главного меню → команды. */
     public static final Map<String, String> MENU = Map.of(
             "💱 Курсы", "rate",
+            "📊 Разбор USD", "advice",
             "📈 График USD", "chart",
             "🔔 Уведомления", "alerts",
             "🕘 История", "history",
@@ -92,7 +93,7 @@ public class CommandRouter {
         }
         if (conversion.isPresent()) {
             ConvertCommand.Request r = conversion.get();
-            return execute(chatId, "convert", r.amount() + " " + r.from() + " " + r.to(), () -> convert.convert(r));
+            return execute(chatId, "convert", r.amount() + " " + r.from() + " " + r.to(), () -> convert.convert(chatId, r));
         }
 
         // Просто название валюты: «доллар», «btc» → курс

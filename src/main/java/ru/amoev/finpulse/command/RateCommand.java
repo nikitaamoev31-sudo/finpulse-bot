@@ -99,8 +99,9 @@ public class RateCommand implements Command {
         }
 
         String first = codes.iterator().next();
-        return BotResponse.text(sb.toString().trim()).withButtons(List.of(List.of(
-                new BotResponse.Button("📈 График " + first, "chart:" + first + ":30"),
-                new BotResponse.Button("🔔 Уведомление", "alerthint:" + first))));
+        return BotResponse.text(sb.toString().trim()).withButtons(List.of(
+                List.of(new BotResponse.Button("📊 Разбор " + first, "advice:" + first),
+                        new BotResponse.Button("📈 График " + first, "chart:" + first + ":30")),
+                List.of(new BotResponse.Button("🔔 Уведомление", "alerthint:" + first))));
     }
 }

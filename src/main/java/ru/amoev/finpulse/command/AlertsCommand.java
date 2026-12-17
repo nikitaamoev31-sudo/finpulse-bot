@@ -6,7 +6,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import ru.amoev.finpulse.alert.AlertService;
 import ru.amoev.finpulse.alert.PriceAlert;
-import ru.amoev.finpulse.common.Formats;
 import ru.amoev.finpulse.common.UserInputException;
 
 @Component
@@ -83,6 +82,6 @@ public class AlertsCommand implements Command, CallbackHandler {
     }
 
     private static String describe(PriceAlert a) {
-        return a.getCurrencyCode() + " " + a.getDirection().sign() + " " + Formats.number(a.getThreshold()) + " ₽";
+        return a.describe();
     }
 }

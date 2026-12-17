@@ -12,7 +12,8 @@ public record FinPulseProperties(
         Http http,
         Rates rates,
         Alerts alerts,
-        RateLimit rateLimit) {
+        RateLimit rateLimit,
+        Snapshots snapshots) {
 
     public record Telegram(boolean enabled, String token, String username) {}
 
@@ -28,4 +29,6 @@ public record FinPulseProperties(
     public record Alerts(int maxPerUser, Duration checkInterval) {}
 
     public record RateLimit(int requestsPerMinute) {}
+
+    public record Snapshots(java.time.Duration interval) {}
 }

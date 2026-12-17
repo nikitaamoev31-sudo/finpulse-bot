@@ -42,6 +42,8 @@ finpulse:
     check-interval: ${ALERT_CHECK_INTERVAL:PT10M}
   rate-limit:
     requests-per-minute: 30
+  snapshots:
+    interval: ${SNAPSHOT_INTERVAL:PT1H}
 
 logging:
   level:

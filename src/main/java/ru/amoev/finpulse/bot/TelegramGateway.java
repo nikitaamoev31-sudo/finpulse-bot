@@ -65,7 +65,7 @@ public class TelegramGateway implements AlertNotifier {
         if (response.mainMenu()) {
             return ReplyKeyboardMarkup.builder()
                     .keyboard(List.of(
-                            row("💱 Курсы", "📈 График USD"),
+                            row("💱 Курсы", "📊 Разбор USD", "📈 График USD"),
                             row("🔔 Уведомления", "🕘 История", "❓ Помощь")))
                     .resizeKeyboard(true)
                     .build();

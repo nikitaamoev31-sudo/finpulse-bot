@@ -22,3 +22,5 @@ finpulse:
     check-interval: PT1H
   rate-limit:
     requests-per-minute: 1000
+  snapshots:
+    interval: PT10H

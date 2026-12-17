@@ -22,7 +22,7 @@ class RateLimiterTest {
     void limitsPerChatWithinSlidingMinute() {
         MutableClock clock = new MutableClock();
         FinPulseProperties props = new FinPulseProperties(null, null, null, null, null, null,
-                new FinPulseProperties.RateLimit(2));
+                new FinPulseProperties.RateLimit(2), null);
         RateLimiter limiter = new RateLimiter(clock, props);
 
         assertThat(limiter.tryAcquire(1)).isTrue();

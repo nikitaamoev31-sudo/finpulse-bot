@@ -10,7 +10,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import ru.amoev.finpulse.advisor.RateSnapshotRepository;
+import ru.amoev.finpulse.advisor.SnapshotRecorder;
 import ru.amoev.finpulse.alert.AlertService;
+import ru.amoev.finpulse.settings.UserSettingsRepository;
 import ru.amoev.finpulse.alert.PriceAlertRepository;
 import ru.amoev.finpulse.command.BotResponse;
 import ru.amoev.finpulse.command.CommandRouter;
@@ -31,6 +34,9 @@ class BotScenarioTest {
     @Autowired AlertService alertService;
     @Autowired PriceAlertRepository alerts;
     @Autowired RequestLogRepository logs;
+    @Autowired SnapshotRecorder recorder;
+    @Autowired RateSnapshotRepository snapshots;
+    @Autowired UserSettingsRepository settings;
 
     @BeforeEach
     void reset() {
@@ -41,6 +47,8 @@ class BotScenarioTest {
         http.requests.clear();
         alerts.deleteAll();
         logs.deleteAll();
+        snapshots.deleteAll();
+        settings.deleteAll();
     }
 
     private String say(long chat, String text) {
@@ -176,6 +184,55 @@ class BotScenarioTest {
         assertThat(chart.html()).contains("Мин: 82,90 ₽ (15.12.2026)", "Сейчас: <b>83,7233 ₽");
         assertThat(say(ALICE, "/chart usd 365")).contains("максимум за 90 дней");
         assertThat(http.requests).anyMatch(u -> u.contains("cbr-mirror.test"));
+    }
+
+    @Test
+    void adviceComparesCurrentRateWithPeriodStats() {
+        BotResponse advice = router.handleText(ALICE, "/advice usd");
+        assertThat(advice.html()).contains(
+                "USD/RUB — разбор курса", "Сейчас: <b>92,5051 ₽</b> (ЦБ РФ, 17.12.2026)",
+                "<b>7 дн.</b>: среднее 91,001 · мин 89,50 · макс 92,5051",
+                "выше среднего на 1,65%, у максимума периода", "<b>30 дн.</b>",
+                "относительно дорого", "не инвестиционная рекомендация");
+        assertThat(advice.buttons().get(0).get(0).callbackData()).isEqualTo("advalert:USD:BELOW:14");
+        assertThat(say(ALICE, "анализ евро")).contains("EUR/RUB — разбор курса");
+        assertThat(say(ALICE, "/advice rub")).contains("Рубль к рублю");
+    }
+
+    @Test
+    void alertsRelativeToAverage() {
+        assertThat(say(ALICE, "/alert usd ниже среднего за 14 дней на 1%"))
+                .contains("USD ≤ среднего за 14 дн. −1%", "среднее за 14 дн.: 91,001 ₽", "порог: 90,091 ₽")
+                .doesNotContain("уже выполняется");
+        assertThat(say(ALICE, "/alert usd выше среднего 7 на 1%")).contains("уже выполняется");
+        assertThat(router.handleCallback(ALICE, "advalert:USD:BELOW:14").html()).contains("Уведомление создано");
+        assertThat(say(ALICE, "/alerts")).contains("1. USD ≤ среднего за 14 дн. −1%", "2. USD ≥ среднего за 7 дн. +1%");
+
+        List<AlertService.Triggered> triggered = alertService.checkAll();
+        assertThat(triggered).hasSize(1);
+        assertThat(triggered.get(0).average()).isEqualByComparingTo("91.00102");
+        assertThat(triggered.get(0).target()).isEqualByComparingTo("91.9110302");
+    }
+
+    @Test
+    void spreadIsAppliedInConversionWithScenarios() {
+        assertThat(say(ALICE, "100 usd в gel")).contains("/spread 1,5");
+        assertThat(say(ALICE, "/spread 1,5")).contains("Спред <b>1,5%</b> сохранён");
+        String reply = say(ALICE, "100 долларов в лари");
+        assertThat(reply).contains("100,00 USD = 271,28 GEL",
+                "С учётом спреда 1,5%: ≈ <b>267,21 GEL</b> (−4,07 GEL)",
+                "−3% → 259,19", "+3% → 275,22 GEL");
+        assertThat(say(BOB, "100 usd в gel")).doesNotContain("С учётом спреда");
+        assertThat(say(ALICE, "/spread 50")).contains("от 0 до 20%");
+        assertThat(say(ALICE, "/spread")).contains("Текущий спред: <b>1,5%</b>");
+    }
+
+    @Test
+    void snapshotsAreStoredOncePerCbrDateAndEveryRunForCrypto() {
+        assertThat(recorder.record()).isEqualTo(5); // USD, EUR, CNY, GEL, BTC
+        assertThat(recorder.record()).isEqualTo(1); // курс ЦБ на эту дату уже есть, BTC пишется снова
+        assertThat(snapshots.countByCurrencyCode("USD")).isEqualTo(1);
+        assertThat(snapshots.countByCurrencyCode("BTC")).isEqualTo(2);
     }
 
     @Test

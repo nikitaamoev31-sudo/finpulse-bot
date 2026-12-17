@@ -44,9 +44,15 @@ public class AlertScheduler {
 
     static String message(AlertService.Triggered t) {
         PriceAlert a = t.alert();
+        String now = "Сейчас: <b>" + Formats.number(t.quote().rubPerUnit()) + " ₽</b> (" + t.quote().source() + ")";
+        if (a.getMode() == AlertMode.AVERAGE) {
+            return "🔔 <b>" + a.getCurrencyCode() + "</b>: курс " + (a.getDirection() == AlertDirection.BELOW ? "ниже" : "выше")
+                    + " среднего за " + a.getPeriodDays() + " дн.\n"
+                    + now + "\nСреднее: " + Formats.number(t.average()) + " ₽, порог: " + Formats.number(t.target()) + " ₽\n\n"
+                    + "Разбор курса: /advice " + a.getCurrencyCode().toLowerCase();
+        }
         return "🔔 <b>" + a.getCurrencyCode() + "</b> достиг порога " + a.getDirection().sign() + " "
-                + Formats.number(a.getThreshold()) + " ₽\n"
-                + "Сейчас: <b>" + Formats.number(t.quote().rubPerUnit()) + " ₽</b> (" + t.quote().source() + ")\n\n"
-                + "Новое уведомление: /alert " + a.getCurrencyCode().toLowerCase() + " &gt; …";
+                + Formats.number(t.target()) + " ₽\n" + now + "\n\n"
+                + "Разбор курса: /advice " + a.getCurrencyCode().toLowerCase();
     }
 }

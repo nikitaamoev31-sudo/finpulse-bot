@@ -13,6 +13,7 @@ import ru.amoev.finpulse.common.UserInputException;
 import ru.amoev.finpulse.rates.Conversion;
 import ru.amoev.finpulse.rates.Quote;
 import ru.amoev.finpulse.rates.RateService;
+import ru.amoev.finpulse.settings.SettingsService;
 
 @Component
 @Order(2)
@@ -27,9 +28,11 @@ public class ConvertCommand implements Command {
     public record Request(BigDecimal amount, String from, String to) {}
 
     private final RateService rates;
+    private final SettingsService settings;
 
-    public ConvertCommand(RateService rates) {
+    public ConvertCommand(RateService rates, SettingsService settings) {
         this.rates = rates;
+        this.settings = settings;
     }
 
     @Override
@@ -82,10 +85,10 @@ public class ConvertCommand implements Command {
         }
         Request request = tryParse(args).orElseThrow(() -> new UserInputException(
                 "Не понял запрос. Формат: /convert 100 usd gel или просто «100 долларов в лари»"));
-        return convert(request);
+        return convert(chatId, request);
     }
 
-    public BotResponse convert(Request request) {
+    public BotResponse convert(long chatId, Request request) {
         if (request.from().equals(request.to())) {
             throw new UserInputException("Валюты совпадают — выберите разные.");
         }
@@ -95,8 +98,34 @@ public class ConvertCommand implements Command {
                 + "1 " + c.from().code() + " = " + Formats.number(c.rate()) + " " + c.to().code() + "\n"
                 + "1 " + c.to().code() + " = " + Formats.number(BigDecimal.ONE.divide(c.rate(), MathContext.DECIMAL64))
                 + " " + c.from().code() + "\n\n"
-                + source(c.from(), c.to());
+                + source(c.from(), c.to())
+                + "\n\n" + spreadAndScenarios(c, settings.spread(chatId));
         return BotResponse.text(text);
+    }
+
+    /** С учётом спреда обменника и что будет при изменении курса на ±1% и ±3%. */
+    static String spreadAndScenarios(Conversion c, BigDecimal spreadPercent) {
+        String to = c.to().code();
+        StringBuilder sb = new StringBuilder();
+        BigDecimal received = c.result();
+        if (spreadPercent.signum() > 0) {
+            received = c.result().multiply(BigDecimal.ONE.subtract(spreadPercent.movePointLeft(2)));
+            sb.append("🏦 С учётом спреда ").append(SpreadCommand.percent(spreadPercent)).append(": ≈ <b>")
+                    .append(Formats.amount(received)).append(' ').append(to).append("</b> (−")
+                    .append(Formats.amount(c.result().subtract(received))).append(' ').append(to).append(")\n");
+        }
+        sb.append("📐 Если курс изменится: ");
+        int[] moves = {-3, -1, 1, 3};
+        for (int i = 0; i < moves.length; i++) {
+            BigDecimal value = received.multiply(BigDecimal.ONE.add(BigDecimal.valueOf(moves[i]).movePointLeft(2)));
+            sb.append(moves[i] > 0 ? "+" : "−").append(Math.abs(moves[i])).append("% → ")
+                    .append(Formats.amount(value));
+            sb.append(i < moves.length - 1 ? " · " : " " + to);
+        }
+        if (spreadPercent.signum() == 0) {
+            sb.append("\nУчесть комиссию обменника: <code>/spread 1,5</code>");
+        }
+        return sb.toString();
     }
 
     private static String source(Quote a, Quote b) {
