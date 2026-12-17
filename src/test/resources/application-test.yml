@@ -13,6 +13,7 @@ finpulse:
     username: TestBot
   cbr:
     base-url: https://cbr.test/scripts
+    mirror-url: https://cbr-mirror.test
   coingecko:
     base-url: https://coingecko.test/api/v3
     api-key: ""

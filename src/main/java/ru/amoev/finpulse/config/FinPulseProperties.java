@@ -16,7 +16,8 @@ public record FinPulseProperties(
 
     public record Telegram(boolean enabled, String token, String username) {}
 
-    public record Cbr(String baseUrl) {}
+    /** {@code mirrorUrl} — зеркало cbr-xml-daily.ru на случай, если ЦБ не отвечает. */
+    public record Cbr(String baseUrl, String mirrorUrl) {}
 
     public record CoinGecko(String baseUrl, String apiKey) {}
 

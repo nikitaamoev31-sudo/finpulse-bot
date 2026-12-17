@@ -1,0 +1,4 @@
+{"Date":"2026-12-17T11:30:00+03:00","PreviousDate":"2026-12-16T11:30:00+03:00","Valute":{
+"USD":{"ID":"R01235","NumCode":"840","CharCode":"USD","Nominal":1,"Name":"Доллар США","Value":83.7233,"Previous":83.3603},
+"GEL":{"ID":"R01210","NumCode":"981","CharCode":"GEL","Nominal":1,"Name":"Лари","Value":32.3668,"Previous":32.2224},
+"KZT":{"ID":"R01335","NumCode":"398","CharCode":"KZT","Nominal":100,"Name":"Тенге","Value":17.908,"Previous":17.85}}}

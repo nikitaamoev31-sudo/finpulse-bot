@@ -37,6 +37,7 @@ class BotScenarioTest {
         caches.getCacheNames().forEach(n -> caches.getCache(n).clear());
         http.cbrDown = false;
         http.coinGeckoDown = false;
+        http.mirrorDown = false;
         http.requests.clear();
         alerts.deleteAll();
         logs.deleteAll();
@@ -155,12 +156,26 @@ class BotScenarioTest {
     @Test
     void externalApiFailuresDoNotBreakBot() {
         http.cbrDown = true;
+        http.mirrorDown = true;
         assertThat(say(ALICE, "/rate usd")).isEqualTo("😔 Источник курсов сейчас недоступен. Попробуйте через минуту.");
         assertThat(say(ALICE, "/rate usd btc")).contains("USD</b> — источник недоступен", "BTC</b> 9 000 000,00");
         http.cbrDown = false;
+        http.mirrorDown = false;
         http.coinGeckoDown = true;
         assertThat(say(ALICE, "/chart btc")).contains("недоступен");
         assertThat(say(ALICE, "/history")).contains("❌");
+    }
+
+    @Test
+    void fallsBackToCbrMirrorWhenCbrIsUnreachable() {
+        http.cbrDown = true;
+        assertThat(say(ALICE, "/rate usd kzt")).contains("USD</b> 83,7233 ₽", "▲ +0,44%", "KZT</b> 0,1791 ₽");
+        assertThat(say(ALICE, "100 usd в gel")).contains("100,00 USD = 258,67 GEL");
+        BotResponse chart = router.handleText(ALICE, "/chart usd 7");
+        assertThat(chart.hasImage()).as(chart.html()).isTrue();
+        assertThat(chart.html()).contains("Мин: 82,90 ₽ (15.12.2026)", "Сейчас: <b>83,7233 ₽");
+        assertThat(say(ALICE, "/chart usd 365")).contains("максимум за 90 дней");
+        assertThat(http.requests).anyMatch(u -> u.contains("cbr-mirror.test"));
     }
 
     @Test

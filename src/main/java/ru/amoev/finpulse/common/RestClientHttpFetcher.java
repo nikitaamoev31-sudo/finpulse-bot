@@ -28,7 +28,9 @@ public class RestClientHttpFetcher implements HttpFetcher {
             }
             return body;
         } catch (RestClientException e) {
-            throw new ApiUnavailableException("Сервис " + uri.getHost() + " недоступен", e);
+            Throwable cause = e.getMostSpecificCause();
+            throw new ApiUnavailableException("Сервис " + uri.getHost() + " недоступен ("
+                    + cause.getClass().getSimpleName() + ": " + cause.getMessage() + ")", e);
         }
     }
 }
