@@ -35,7 +35,7 @@ class LiveApiTest {
         StringBuilder log = new StringBuilder();
 
         for (String message : new String[] {"/rate", "/rate usd eur cny gel btc eth ton", "100 долларов в лари",
-                "/convert 0,01 btc rub", "/currencies"}) {
+                "/convert 0,01 btc rub", "/currencies", "/advice usd", "/advice btc", "/advice gel"}) {
             String reply = router.handleText(1, message).html();
             log.append("> ").append(message).append('\n').append(reply).append("\n\n");
             assertThat(reply).doesNotContain("недоступен", "Что-то пошло не так");
