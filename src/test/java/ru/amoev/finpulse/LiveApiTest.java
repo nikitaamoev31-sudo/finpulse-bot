@@ -21,6 +21,7 @@ import ru.amoev.finpulse.command.CommandRouter;
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
         "finpulse.cbr.base-url=https://www.cbr.ru/scripts",
+        "finpulse.cbr.mirror-url=https://www.cbr-xml-daily.ru",
         "finpulse.coingecko.base-url=https://api.coingecko.com/api/v3"
 })
 @EnabledIfEnvironmentVariable(named = "LIVE_API", matches = "true")
